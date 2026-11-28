@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Company } from "../data/companies";
@@ -44,12 +45,18 @@ const EXPERTISE = [
 ];
 
 const PORTFOLIO = [
-  "iOS product",
-  "Marketing website",
-  "Customer portal",
-  "Brand system",
-  "Commerce checkout",
-  "App redesign",
+  { title: "iOS product", src: "/companies/laser/portfolio-1.jpg" },
+  { title: "Marketing website", src: "/companies/laser/portfolio-2.jpg" },
+  { title: "Customer portal", src: "/companies/laser/portfolio-3.jpg" },
+  { title: "Brand system", src: "/companies/laser/portfolio-4.jpg" },
+  { title: "Commerce checkout", src: "/companies/laser/gallery-1.jpg" },
+  { title: "App redesign", src: "/companies/laser/gallery-3.jpg" },
+];
+
+const CLIENTS = [
+  { name: "Launch Studio", src: "/companies/laser/gallery-1.jpg", tone: "blue" as const },
+  { name: "CET Partners", src: "/companies/laser/gallery-2.jpg", tone: "lime" as const },
+  { name: "Northline", src: "/companies/laser/portfolio-2.jpg", tone: "blue" as const },
 ];
 
 function yearFounded(id: string) {
@@ -114,7 +121,18 @@ export function ProfileDrawer({
     scroller.current?.querySelector("#company-overview")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  const projects = portfolioOpen ? PORTFOLIO : PORTFOLIO.slice(0, 3);
+  const owned =
+    company.portfolioImages && company.portfolioImages.length > 0
+      ? company.portfolioImages.map((src, index) => ({
+          src,
+          title: PORTFOLIO[index % PORTFOLIO.length].title,
+        }))
+      : [];
+  const extras = PORTFOLIO.filter((item) => !owned.some((shot) => shot.src === item.src));
+  const showcase = owned.length > 0 ? [...owned, ...extras] : PORTFOLIO;
+  const projects = portfolioOpen ? showcase : showcase.slice(0, 3);
+  const cover = company.galleryImages?.[0] ?? "/companies/laser/gallery-3.jpg";
+  const logo = company.logo || "/companies/laser/logo.jpg";
   const reviews = [
     {
       quote: company.testimonial,
@@ -160,9 +178,26 @@ export function ProfileDrawer({
             </div>
 
             <div className="px-4 py-6 sm:px-8">
+              <div className="relative mb-5 h-36 overflow-hidden rounded-2xl shadow-sm sm:h-44">
+                <Image
+                  src={cover}
+                  alt=""
+                  width={1400}
+                  height={700}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#2855ed]/80 via-[#2d5bf1]/35 to-[#070b12]/25" />
+                <p className="absolute bottom-4 left-4 text-sm font-semibold text-white">
+                  Featured studio · {company.location}
+                </p>
+              </div>
+
               <div className="flex gap-4">
-                <div className="lestow-grid flex h-[4.5rem] w-24 shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white shadow-sm">
-                  {initials(company.name)}
+                <div className="relative h-[4.5rem] w-24 shrink-0 overflow-hidden rounded-xl shadow-sm ring-2 ring-white">
+                  <Image src={logo} alt="" width={200} height={200} className="h-full w-full object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-[#070b12]/55 py-0.5 text-center text-[10px] font-bold tracking-wide text-white">
+                    {initials(company.name)}
+                  </span>
                 </div>
                 <div>
                   <h2 id="profile-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -211,10 +246,20 @@ export function ProfileDrawer({
                 <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                   {projects.map((project) => (
                     <li
-                      key={project}
-                      className="flex h-32 items-end rounded-xl border border-[#2855ed]/15 bg-gradient-to-br from-[#2855ed] to-[#69d0da] p-3 text-sm font-semibold text-white shadow-sm"
+                      key={project.src + project.title}
+                      className="group relative h-40 overflow-hidden rounded-xl shadow-sm"
                     >
-                      {project}
+                      <Image
+                        src={project.src}
+                        alt={project.title}
+                        width={640}
+                        height={400}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b12]/80 via-[#2855ed]/20 to-transparent" />
+                      <p className="absolute bottom-3 left-3 right-3 text-sm font-semibold text-white">
+                        {project.title}
+                      </p>
                     </li>
                   ))}
                 </ul>
@@ -225,12 +270,25 @@ export function ProfileDrawer({
                   Clients
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-3">
-                  <li className="flex h-16 w-40 items-center justify-center rounded-xl border border-[#2855ed]/20 bg-[#eef3ff] text-sm font-bold text-lestow">
-                    Launch Studio
-                  </li>
-                  <li className="flex h-16 w-40 items-center justify-center rounded-xl border border-[#070b12]/10 bg-lestow-lime text-sm font-bold text-[#070b12]">
-                    CET Partners
-                  </li>
+                  {CLIENTS.map((client) => (
+                    <li
+                      key={client.name}
+                      className={`flex h-16 w-48 items-center gap-3 rounded-xl border px-3 text-sm font-bold shadow-sm ${
+                        client.tone === "lime"
+                          ? "border-[#070b12]/10 bg-lestow-lime text-[#070b12]"
+                          : "border-[#2855ed]/20 bg-[#eef3ff] text-lestow"
+                      }`}
+                    >
+                      <Image
+                        src={client.src}
+                        alt=""
+                        width={80}
+                        height={80}
+                        className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                      />
+                      <span className="truncate">{client.name}</span>
+                    </li>
+                  ))}
                 </ul>
               </section>
 
