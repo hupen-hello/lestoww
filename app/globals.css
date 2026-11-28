@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #070b12;
+  --lestow-blue: #2d5bf1;
+  --lestow-blue-deep: #2855ed;
+  --lestow-blue-bright: #497cf4;
+  --lestow-lime: #bef264;
+  --lestow-ink: #070b12;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-lestow: var(--lestow-blue);
+  --color-lestow-deep: var(--lestow-blue-deep);
+  --color-lestow-bright: var(--lestow-blue-bright);
+  --color-lestow-lime: var(--lestow-lime);
+  --color-lestow-ink: var(--lestow-ink);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.lestow-grid {
+  background-color: #2d5bf1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    radial-gradient(at 78% 130%, rgba(105, 208, 218, 0.55), transparent 62%),
+    linear-gradient(120deg, #2855ed, #497cf4);
+  background-size: 28px 28px, 28px 28px, auto, auto;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
